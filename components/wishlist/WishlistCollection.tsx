@@ -99,14 +99,26 @@ export function WishlistCollection({
             : "No matching wishlists found."}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {wishlists.map((wishlist) => (
-            <WishlistCard
-              key={`collection-${wishlist.id}`}
-              wishlist={wishlist}
-              onSelect={onSelectWishlist}
-            />
-          ))}
+        <div
+          tabIndex={wishlists.length > 4 ? 0 : undefined}
+          aria-label={
+            wishlists.length > 4 ? "Scrollable submitted wishlists" : undefined
+          }
+          className={
+            wishlists.length > 4
+              ? "max-h-[34rem] overflow-y-auto rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]"
+              : ""
+          }
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {wishlists.map((wishlist) => (
+              <WishlistCard
+                key={`collection-${wishlist.id}`}
+                wishlist={wishlist}
+                onSelect={onSelectWishlist}
+              />
+            ))}
+          </div>
         </div>
       )}
 
