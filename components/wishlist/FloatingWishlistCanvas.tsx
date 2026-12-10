@@ -187,7 +187,20 @@ export function FloatingWishlistCanvas({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 py-2">
+          <div
+            tabIndex={visibleWishlists.length > 4 ? 0 : undefined}
+            aria-label={
+              visibleWishlists.length > 4
+                ? "Scrollable floating wishlists"
+                : undefined
+            }
+            className={
+              visibleWishlists.length > 4
+                ? "max-h-[34rem] overflow-y-auto px-3 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24] rounded-2xl"
+                : ""
+            }
+          >
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 py-2">
             {visibleWishlists.map((wishlist, index) => {
               const motionParams = getMotionParams(wishlist.id, index);
 
@@ -246,6 +259,7 @@ export function FloatingWishlistCanvas({
                 </motion.div>
               );
             })}
+            </div>
           </div>
         )}
       </div>
