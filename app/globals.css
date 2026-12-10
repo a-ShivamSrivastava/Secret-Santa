@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --christmas-red: #c81d25;
+  --christmas-red-dark: #991b1b;
+  --forest-green: #14532d;
+  --forest-green-light: #166534;
+  --gold-accent: #f59e0b;
+  --gold-soft: #fde68a;
+  --snow-white: #fffdf9;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), Georgia, serif;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.animate-twinkle-delayed {
+  animation: twinkle 2.8s ease-in-out 1.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .animate-twinkle,
+  .animate-twinkle-delayed {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
