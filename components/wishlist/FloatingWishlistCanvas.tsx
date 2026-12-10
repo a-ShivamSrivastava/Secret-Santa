@@ -10,6 +10,7 @@ import {
   StarIcon,
 } from "@/components/christmas/FestiveDecorations";
 
+
 interface FloatingWishlistCanvasProps {
   wishlists: Wishlist[];
   totalCount: number;
