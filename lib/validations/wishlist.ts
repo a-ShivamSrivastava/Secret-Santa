@@ -59,3 +59,11 @@ export const wishlistFormSchema = z.object({
 });
 
 export type WishlistFormValues = z.infer<typeof wishlistFormSchema>;
+
+export const reactionSchema = z.object({
+  reaction: z.enum(["laugh", "love", "sad"], {
+    error: "Invalid reaction type",
+  }),
+});
+
+export type ReactionInput = z.infer<typeof reactionSchema>;

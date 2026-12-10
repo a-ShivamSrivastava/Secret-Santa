@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Shuffle, Sparkles } from "lucide-react";
-import type { Wishlist } from "@/types/wishlist";
+import type { Wishlist, WishlistReactions } from "@/types/wishlist";
 import { WishlistCard } from "@/components/wishlist/WishlistCard";
 import {
   SnowflakeIcon,
@@ -14,6 +14,7 @@ interface FloatingWishlistCanvasProps {
   wishlists: Wishlist[];
   totalCount: number;
   onSelectWishlist: (wishlist: Wishlist) => void;
+  onReactionUpdate: (wishlistId: string, reactions: WishlistReactions) => void;
   hasError?: boolean;
 }
 
@@ -48,6 +49,7 @@ export function FloatingWishlistCanvas({
   wishlists,
   totalCount,
   onSelectWishlist,
+  onReactionUpdate,
   hasError = false,
 }: FloatingWishlistCanvasProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -254,6 +256,7 @@ export function FloatingWishlistCanvas({
                   <WishlistCard
                     wishlist={wishlist}
                     onSelect={onSelectWishlist}
+                    onReactionUpdate={onReactionUpdate}
                     compact
                   />
                 </motion.div>

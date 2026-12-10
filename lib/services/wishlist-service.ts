@@ -4,15 +4,30 @@ import type {
 } from "@/lib/validations/wishlist";
 import type {
   PaginatedWishlistsResponse,
+  ReactionType,
   Wishlist,
+  WishlistReactions,
 } from "@/types/wishlist";
+
+const DEFAULT_REACTIONS: WishlistReactions = { laugh: 0, love: 0, sad: 0 };
 
 interface WishlistRow {
   id: string;
   first_name: string;
   last_name: string;
   items: string[];
+  reactions?: Partial<WishlistReactions> | null;
   created_at: string | Date;
+}
+
+function normalizeReactions(
+  raw?: Partial<WishlistReactions> | null
+): WishlistReactions {
+  return {
+    laugh: typeof raw?.laugh === "number" && raw.laugh >= 0 ? raw.laugh : 0,
+    love: typeof raw?.love === "number" && raw.love >= 0 ? raw.love : 0,
+    sad: typeof raw?.sad === "number" && raw.sad >= 0 ? raw.sad : 0,
+  };
 }
 
 function mapRowToWishlist(row: WishlistRow): Wishlist {
@@ -21,6 +36,7 @@ function mapRowToWishlist(row: WishlistRow): Wishlist {
     firstName: row.first_name,
     lastName: row.last_name,
     items: Array.isArray(row.items) ? row.items : [],
+    reactions: normalizeReactions(row.reactions ?? DEFAULT_REACTIONS),
     createdAt:
       row.created_at instanceof Date
         ? row.created_at.toISOString()
@@ -43,7 +59,7 @@ export async function getWishlists(options?: {
     const pattern = `%${search}%`;
     const [rowsRaw, countRowsRaw] = await Promise.all([
       sql`
-        SELECT id, first_name, last_name, items, created_at
+        SELECT id, first_name, last_name, items, reactions, created_at
         FROM public.wishlists
         WHERE
           first_name ILIKE ${pattern}
@@ -77,7 +93,7 @@ export async function getWishlists(options?: {
 
   const [rowsRaw, countRowsRaw] = await Promise.all([
     sql`
-      SELECT id, first_name, last_name, items, created_at
+      SELECT id, first_name, last_name, items, reactions, created_at
       FROM public.wishlists
       ORDER BY created_at DESC
       LIMIT ${limit}
@@ -111,7 +127,7 @@ export async function getNewWishlistsAfter(
   }
 
   const rows = (await sql`
-    SELECT id, first_name, last_name, items, created_at
+    SELECT id, first_name, last_name, items, reactions, created_at
     FROM public.wishlists
     WHERE created_at > ${parsedDate.toISOString()}::timestamptz
     ORDER BY created_at DESC
@@ -151,7 +167,7 @@ export async function createWishlist(
     const rows = (await sql`
       INSERT INTO public.wishlists (first_name, last_name, items)
       VALUES (${input.firstName}, ${input.lastName}, ${input.items})
-      RETURNING id, first_name, last_name, items, created_at
+      RETURNING id, first_name, last_name, items, reactions, created_at
     `) as WishlistRow[];
 
     if (!rows[0]) {
@@ -169,4 +185,27 @@ export async function createWishlist(
     }
     throw error;
   }
+}
+
+export async function incrementWishlistReaction(
+  id: string,
+  reaction: ReactionType
+): Promise<WishlistReactions | null> {
+  const sql = getNeonSql();
+  const rows = (await sql`
+    UPDATE public.wishlists
+    SET reactions = jsonb_set(
+      COALESCE(reactions, '{"laugh":0,"love":0,"sad":0}'::jsonb),
+      ARRAY[${reaction}],
+      to_jsonb(COALESCE((reactions->>${reaction})::int, 0) + 1)
+    )
+    WHERE id = ${id}::uuid
+    RETURNING reactions
+  `) as { reactions: Partial<WishlistReactions> | null }[];
+
+  if (!rows[0]) {
+    return null;
+  }
+
+  return normalizeReactions(rows[0].reactions);
 }

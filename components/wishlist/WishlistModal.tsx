@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
-import type { Wishlist } from "@/types/wishlist";
+import type { Wishlist, WishlistReactions } from "@/types/wishlist";
+import { ReactionBar } from "@/components/wishlist/ReactionBar";
 import {
   ChristmasTreeIcon,
   StarIcon,
@@ -13,9 +14,14 @@ import {
 interface WishlistModalProps {
   wishlist: Wishlist | null;
   onClose: () => void;
+  onReactionUpdate: (wishlistId: string, reactions: WishlistReactions) => void;
 }
 
-export function WishlistModal({ wishlist, onClose }: WishlistModalProps) {
+export function WishlistModal({
+  wishlist,
+  onClose,
+  onReactionUpdate,
+}: WishlistModalProps) {
   const prefersReducedMotion = useReducedMotion();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -134,7 +140,16 @@ export function WishlistModal({ wishlist, onClose }: WishlistModalProps) {
               </ol>
             </div>
 
-            <div className="mt-6 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <ReactionBar
+                wishlistId={wishlist.id}
+                reactions={wishlist.reactions}
+                onReactionUpdate={onReactionUpdate}
+                size="md"
+              />
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#14532D]">
                 <ChristmasTreeIcon className="w-5 h-5" />
                 <span>Sent to Santa&apos;s Workshop</span>

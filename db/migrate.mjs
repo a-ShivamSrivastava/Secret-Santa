@@ -52,6 +52,11 @@ async function migrate() {
       ON public.wishlists (LOWER(BTRIM(first_name)), LOWER(BTRIM(last_name)))
   `;
 
+  await sql`
+    ALTER TABLE public.wishlists
+    ADD COLUMN IF NOT EXISTS reactions JSONB NOT NULL DEFAULT '{"laugh":0,"love":0,"sad":0}'::jsonb
+  `;
+
   const res = await sql`SELECT COUNT(*)::int AS count FROM public.wishlists`;
   console.log("Migration succeeded! Current rows in public.wishlists:", res[0]?.count ?? 0);
 }

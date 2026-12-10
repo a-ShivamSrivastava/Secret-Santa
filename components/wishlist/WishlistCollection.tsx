@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Search, Loader2 } from "lucide-react";
-import type { Wishlist } from "@/types/wishlist";
+import type { Wishlist, WishlistReactions } from "@/types/wishlist";
 import { WishlistCard } from "@/components/wishlist/WishlistCard";
 
 interface WishlistCollectionProps {
@@ -12,6 +12,7 @@ interface WishlistCollectionProps {
   onLoadMore: () => Promise<void>;
   onSearch: (query: string) => Promise<void>;
   onSelectWishlist: (wishlist: Wishlist) => void;
+  onReactionUpdate: (wishlistId: string, reactions: WishlistReactions) => void;
   isLoading: boolean;
 }
 
@@ -22,6 +23,7 @@ export function WishlistCollection({
   onLoadMore,
   onSearch,
   onSelectWishlist,
+  onReactionUpdate,
   isLoading,
 }: WishlistCollectionProps) {
   const [query, setQuery] = useState("");
@@ -116,6 +118,7 @@ export function WishlistCollection({
                 key={`collection-${wishlist.id}`}
                 wishlist={wishlist}
                 onSelect={onSelectWishlist}
+                onReactionUpdate={onReactionUpdate}
               />
             ))}
           </div>

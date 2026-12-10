@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Wishlist } from "@/types/wishlist";
+import type { Wishlist, WishlistReactions } from "@/types/wishlist";
 import { FloatingWishlistCanvas } from "@/components/wishlist/FloatingWishlistCanvas";
 import { WishlistForm } from "@/components/wishlist/WishlistForm";
 import { WishlistCollection } from "@/components/wishlist/WishlistCollection";
@@ -147,12 +147,25 @@ export function WishlistExperience({
     }
   }, []);
 
+  const handleReactionUpdate = useCallback(
+    (wishlistId: string, reactions: WishlistReactions) => {
+      setWishlists((prev) =>
+        prev.map((w) => (w.id === wishlistId ? { ...w, reactions } : w))
+      );
+      setSelectedWishlist((prev) =>
+        prev && prev.id === wishlistId ? { ...prev, reactions } : prev
+      );
+    },
+    []
+  );
+
   return (
     <>
       <FloatingWishlistCanvas
         wishlists={wishlists}
         totalCount={total}
         onSelectWishlist={setSelectedWishlist}
+        onReactionUpdate={handleReactionUpdate}
         hasError={initialError}
       />
 
@@ -165,12 +178,14 @@ export function WishlistExperience({
         onLoadMore={handleLoadMore}
         onSearch={handleSearch}
         onSelectWishlist={setSelectedWishlist}
+        onReactionUpdate={handleReactionUpdate}
         isLoading={isLoadingCollection}
       />
 
       <WishlistModal
         wishlist={selectedWishlist}
         onClose={() => setSelectedWishlist(null)}
+        onReactionUpdate={handleReactionUpdate}
       />
     </>
   );
